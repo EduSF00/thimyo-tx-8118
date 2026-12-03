@@ -39,16 +39,6 @@ def generate_launch_description():
         }.items(),
     )
 
-    distance_target_arg = DeclareLaunchArgument(
-        'distance_target',
-        default_value='0.12',
-        description='Distância desejada até o objeto (m)',
-    )
-    angle_target_arg = DeclareLaunchArgument(
-        'angle_target',
-        default_value='-0.60',
-        description='Ângulo desejado até o objeto (rad)',
-    )
 
     follow_object_distance = Node(
         package='project',
@@ -56,32 +46,26 @@ def generate_launch_description():
         name='distance',
         output='screen',
     )
-    follow_object_error = Node(
+    wall_follower_error = Node(
         package='project',
-        executable='follow_object_error',
-        name='error_distance',
+        executable='wall_follower_error',
+        name='wall_follower_error',
         output='screen',
-        parameters=[{
-            'distance_target': LaunchConfiguration('distance_target'),
-            'angle_target': LaunchConfiguration('angle_target'),
-        }],
     )
 
-    wall_follower_control = Node(
+    control_pid = Node(
         package='project',
-        executable='wall_follower_control',
-        name='Wall_follower',
+        executable='control_pid',
+        name='ControlPID',
         output='screen',
     )
 
     return LaunchDescription([
-        angle_target_arg,
-        distance_target_arg,
         device_arg,
         simulation_arg,
         emit_ground_raw_arg,
         thymio_driver_launch,
         follow_object_distance,
-        follow_object_error,
-        wall_follower_control,
+        wall_follower_error,
+        control_pid,
     ])

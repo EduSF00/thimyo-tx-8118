@@ -53,10 +53,10 @@ def generate_launch_description():
         output='screen',
     )
 
-    line_follower_control = Node(
+    control_pid = Node(
         package='project',
-        executable='line_follower_control',
-        name='line_control',
+        executable='control_pid',
+        name='control_pid',
         output='screen',
     )
 
@@ -64,7 +64,7 @@ def generate_launch_description():
     return LaunchDescription([
         line_follower_sensor,
         line_follower_error,
-        line_follower_control,
+        control_pid,
         device_arg,
         simulation_arg,
         emit_ground_raw_arg,

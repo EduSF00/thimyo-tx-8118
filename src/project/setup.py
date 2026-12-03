@@ -29,21 +29,19 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'follow_object_distance = project.sensor.distance_object:main',
+            'follow_object_distance = project.sensor.object_distance:main',
             'follow_object_error = project.nav.object_error:main',
-            'follow_object_control = project.control.object_follower_control:main',
             
-            'wall_follower_control = project.control.wall_follower_control:main',
+            'wall_follower_error = project.nav.wall_error:main',
 
-            'line_follower_control = project.control.line_follower_control:main',
             'line_follower_sensor = project.sensor.line_sensors:main',
             'line_follower_error = project.nav.line_error:main',
 
             'circle_sensor = project.sensor.circle_sensor:main',
             'circle_error = project.nav.circle_error:main',
             'circle_trajectory = project.nav.circle_trajectory:main',
-            'circle_control = project.control.circle_control:main',
-            
+
+            'control_pid = project.control.control_pid:main',
         ],
     },
 )

@@ -5,10 +5,11 @@ from sensor_msgs.msg import LaserScan
 from project_msgs.msg import LocalizationObject
 
 SCAN_TOPIC = '/proximity/laser'
-TIMER_PERIOD = 0.5  # seconds
+TIMER_PERIOD = 0.1  # seconds
 
 PARAM_INFO = {
     'saturation_intensity': (4600.0, 'Intensity from which the sensor is considered saturated', 0.0, 5000.0),
+    'detection_threshold': (500.0, 'Threshold for object detection', 0.0, 5000.0),
 }
 
 
@@ -18,29 +19,33 @@ class ObjectSensor:
         self.object_distance = None
         self.object_angle = None
 
-    def update(self, scan: LaserScan, saturation_intensity: float):
-        weighted_x_sum = 0.0
-        weighted_y_sum = 0.0
-        total_intensity = 0.0
+    def update(self, scan: LaserScan, saturation_intensity: float,
+                detection_threshold: float):
+            weighted_x_sum = 0.0
+            weighted_y_sum = 0.0
+            total_intensity = 0.0
+            max_intensity = 0.0
 
-        for index, (distance, intensity) in enumerate(zip(scan.ranges, scan.intensities)):
-            if intensity == 0:
-                continue
-            if intensity >= saturation_intensity:
-                distance = scan.range_min
-            sensor_angle = scan.angle_min + index * scan.angle_increment
-            weighted_x_sum += intensity * distance * math.cos(sensor_angle)
-            weighted_y_sum += intensity * distance * math.sin(sensor_angle)
-            total_intensity += intensity
+            for index, (distance, intensity) in enumerate(zip(scan.ranges, scan.intensities)):
+                sensor_angle = scan.angle_min + index * scan.angle_increment
+                # ignora leituras vazias e sensores traseiros
+                if intensity == 0 or math.cos(sensor_angle) <= 0:
+                    continue
+                max_intensity = max(max_intensity, intensity)
+                if intensity >= saturation_intensity:
+                    distance = scan.range_min
+                weighted_x_sum += intensity * distance * math.cos(sensor_angle)
+                weighted_y_sum += intensity * distance * math.sin(sensor_angle)
+                total_intensity += intensity
 
-        if total_intensity == 0:
-            self.object_distance = None
-            self.object_angle = None
-        else:
-            object_x = weighted_x_sum / total_intensity
-            object_y = weighted_y_sum / total_intensity
-            self.object_distance = math.hypot(object_x, object_y)
-            self.object_angle = math.atan2(object_y, object_x)
+            if total_intensity == 0 or max_intensity < detection_threshold:
+                self.object_distance = None
+                self.object_angle = None
+            else:
+                object_x = weighted_x_sum / total_intensity
+                object_y = weighted_y_sum / total_intensity
+                self.object_distance = math.hypot(object_x, object_y)
+                self.object_angle = math.atan2(object_y, object_x)
 
 
 class ObjectLocalization(Node):
@@ -54,12 +59,16 @@ class ObjectLocalization(Node):
 
         default_sat = PARAM_INFO['saturation_intensity'][0]
         self.declare_parameter('saturation_intensity', default_sat)
+        self.declare_parameter('detection_threshold', PARAM_INFO['detection_threshold'][0])
+
 
         self.sensor = ObjectSensor()
 
     def scan_callback(self, msg: LaserScan):
         sat_intensity = self.get_parameter('saturation_intensity').value
-        self.sensor.update(msg, sat_intensity)
+        threshold = self.get_parameter('detection_threshold').value
+        self.sensor.update(msg, sat_intensity, threshold)
+
 
     def timer_callback(self):
         msg = LocalizationObject()
