@@ -52,10 +52,22 @@ def generate_launch_description():
         output='screen',
     )
 
-    control_pid = Node(
+    linear_controller = Node(
         package='project',
-        executable='control_pid',
-        name='control_pid',
+        executable='linear_controller',
+        name='pid_linear_controller',
+        output='screen',
+    )
+    angular_controller = Node(
+        package='project',
+        executable='angular_controller',
+        name='pid_angular_controller',
+        output='screen',
+    )
+    cmd_velocity_mutex = Node(
+        package='project',
+        executable='cmd_velocity_mutex',
+        name='cmd_velocity_mutex',
         output='screen',
     )
 
@@ -66,5 +78,7 @@ def generate_launch_description():
         thymio_driver_launch,
         follow_object_distance,
         follow_object_error,
-        control_pid,
+        linear_controller,
+        angular_controller,
+        cmd_velocity_mutex,
     ])
