@@ -1,10 +1,9 @@
-"""Recebe o erro angular (/error) e publica a velocidade angular (cmd_angular)."""
-
 import math
 from statistics import median
 
 import rclpy
 from rclpy.node import Node
+from rcl_interfaces.msg import FloatingPointRange, ParameterDescriptor
 from std_msgs.msg import Float64
 from project_msgs.msg import Error
 
@@ -14,18 +13,34 @@ BUFFER_SIZE = 10     # amostras do filtro mediano
 MSG_TIMEOUT = 1.0    # s sem mensagem de erro -> velocidade zero
 DEFAULT_DT = 0.1     # mesmo período do distance_object
 
+# Parameters that can be changed while the robot is running
+# name: (default value, description, lowest value, highest value)
+# Refuses any value outside the limits
+PARAM_INFO = {
+    'kp_angular':           (2.5,  'Proportional gain for the angular PID controller', 0.0, 50.0),
+    'ki_angular':           (0.05, 'Integral gain for the angular PID controller', 0.0, 20.0),
+    'kd_angular':           (0.05, 'Derivative gain for the angular PID controller', 0.0, 20.0),
+    'angular_value_min':    (-0.5, 'Lower saturation limit for the angular integral accumulator', -50.0, 0.0),
+    'angular_value_max':    (0.5,  'Upper saturation limit for the angular integral accumulator', 0.0, 50.0),
+    'dead_zone_angular':    (0.1,  'Angular error threshold (rad) below which error is treated as zero', 0.0, 3.14),
+    'max_angular_velocity': (1.5,  'Maximum allowed magnitude (rad/s) for published angular velocity', 0.0, 10.0),
+}
+
 
 class AngularController(Node):
 
     def __init__(self):
         super().__init__('angular_controller')
-        self.declare_parameter('kp_angular', 2.5)
-        self.declare_parameter('ki_angular', 0.05)
-        self.declare_parameter('kd_angular', 0.05)
-        self.declare_parameter('angular_value_min', -0.5)
-        self.declare_parameter('angular_value_max', 0.5)
-        self.declare_parameter('dead_zone_angular', 0.1)
-        self.declare_parameter('max_angular_velocity', 1.5)
+
+        for name, (default, description, low, high) in PARAM_INFO.items():
+            self.declare_parameter(
+                name,
+                default,
+                ParameterDescriptor(
+                    description=description,
+                    floating_point_range=[FloatingPointRange(from_value=low, to_value=high, step=0.0)],
+                ),
+            )
 
         self.reset_pid()
 

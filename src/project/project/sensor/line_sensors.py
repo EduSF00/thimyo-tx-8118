@@ -1,30 +1,3 @@
-"""
-NODE: line_sensors
-
-WHAT IT IMPORTS (receives)
-  Topic  : /aseba/events/ground_reflected
-  Type   : asebaros_msgs/msg/Event
-  Format : data = [left, right, ...]
-           raw infrared reflection of the ground sensors, from 0 to 1023 (lower value = darker surface)
-  Use    : data[0] (left sensor) and data[1] (right sensor) are converted to a darkness level.
-           Any other item of the list is ignored.
-
-WHAT IT EXPORTS (publishes)
-  Topic  : /line_sensors
-  Type   : project_msgs/msg/LineSensors
-  Format : header         -> time of the reading
-           left_darkness  -> 0.0 (floor) ... 1.0 (line)
-           right_darkness -> 0.0 (floor) ... 1.0 (line)
-           line_position  -> left_darkness - right_darkness (positive = line on the left,
-                             negative = line on the right, 0 = centered)
-           line_detected  -> True if at least one sensor sees the line
-
-PARAMETERS (can be changed while the robot is running)
-  ros2 param set /line_sensors line_value 250.0     raw reading over the line
-  ros2 param set /line_sensors floor_value 950.0    raw reading over the floor
-  ros2 param set /line_sensors lost_level 0.3       darkness below which the line counts as lost
-"""
-
 import rclpy
 from rclpy.node import Node
 
@@ -145,7 +118,6 @@ class LineSensorsNode(Node):
             f'PUBLISHED {SENSORS_TOPIC}: line_position={out_msg.line_position:+.2f} '
             f'line_detected={out_msg.line_detected} -> {meaning}',
             throttle_duration_sec=LOG_PERIOD)
-
 
 def main(args=None):
     rclpy.init(args=args)

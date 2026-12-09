@@ -50,12 +50,12 @@ class LineErrorNode(Node):
         )
 
     def param(self, name):
-        """Returns the current value of a parameter (always up to date)"""
+        #returns the current value of a parameter (always up to date)
         # Reading the parameter every time is what makes changes take effect immediately
         return self.get_parameter(name).value
 
     def sensors_callback(self, msg: LineSensors):
-        """Runs every time a new sensor reading arrives: computes and publishes the error"""
+        #Runs every time a new sensor reading arrives: computes and publishes the error
         out_msg = Error()
         out_msg.header = msg.header
 
