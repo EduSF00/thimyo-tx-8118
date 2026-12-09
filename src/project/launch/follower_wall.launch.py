@@ -40,10 +40,10 @@ def generate_launch_description():
     )
 
 
-    follow_object_distance = Node(
+    follow_object_sensor = Node(
         package='project',
-        executable='follow_object_distance',
-        name='distance',
+        executable='follow_object_sensor',
+        name='sensor',
         output='screen',
     )
     wall_follower_error = Node(
@@ -77,7 +77,7 @@ def generate_launch_description():
         simulation_arg,
         emit_ground_raw_arg,
         thymio_driver_launch,
-        follow_object_distance,
+        follow_object_sensor,
         wall_follower_error,
         linear_controller,
         angular_controller,

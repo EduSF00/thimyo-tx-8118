@@ -33,7 +33,7 @@ setup(
     entry_points={
         'console_scripts': [
             #follow object
-            'follow_object_distance = project.sensor.object_distance:main',
+            'follow_object_sensor = project.sensor.object_sensors:main',
             'follow_object_error = project.nav.object_error:main',
 
             #wall follower
