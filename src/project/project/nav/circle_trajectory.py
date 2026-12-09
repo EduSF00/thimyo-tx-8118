@@ -15,7 +15,7 @@ class Trajectory(Node):
 
     def __init__(self):
         super().__init__('trajectory')
-        self.declare_parameter('radius', 0.5)      # m
+        self.declare_parameter('radius', 0.3)      # m
         self.declare_parameter('num_points', 36)   # pontos por volta
         self.declare_parameter('laps', 1)
         self.declare_parameter('tolerance', 0.05)  # m, para trocar de ponto

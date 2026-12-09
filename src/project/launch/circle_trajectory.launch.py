@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription
 from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -51,7 +51,7 @@ def generate_launch_description():
         name='trajectory_error',
         output='screen',
     )
-    
+
     linear_controller = Node(
         package='project',
         executable='linear_controller',
@@ -71,6 +71,17 @@ def generate_launch_description():
         output='screen',
     )
 
+    layout_path = os.path.join(
+        get_package_share_directory('project'),
+        'config',
+        'demo_graphic_position.xml',
+    )
+
+    plotjuggler = ExecuteProcess(
+        cmd=['ros2', 'run', 'plotjuggler', 'plotjuggler', '-l', layout_path],
+        output='screen',
+    )
+
     return LaunchDescription([
         device_arg,
         simulation_arg,
@@ -81,4 +92,5 @@ def generate_launch_description():
         linear_controller,
         angular_controller,
         cmd_velocity_mutex,
+        plotjuggler,
     ])

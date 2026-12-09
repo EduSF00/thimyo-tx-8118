@@ -14,14 +14,17 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
-        (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
+        (
+            os.path.join('share', package_name, 'config'),
+            glob('config/*.yaml') + glob('config/demo_graphic_position.xml'),
+        ),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='eduardo',
     maintainer_email='edusilvafarias@gmail.com',
     description='TODO: Package description',
-    license='Apache-2.0', 
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',
@@ -42,6 +45,10 @@ setup(
 
             #circle trajectory
             'circle_trajectory = project.nav.circle_trajectory:main',
+            #spiral trajectory
+            'spiral_trajectory = project.nav.spiral_trajectory:main',
+            #rectangle trajectory
+            'rectangle_trajectory = project.nav.rectangle_trajectory:main',
 
             #Trajectory error
             'trajectory_error = project.nav.trajectory_error:main',
