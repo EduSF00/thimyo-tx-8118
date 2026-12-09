@@ -1,11 +1,21 @@
-"""Publica em /target_point os pontos de uma trajetória retangular."""
-
 import math
 
 import rclpy
 from rclpy.node import Node
+from rcl_interfaces.msg import FloatingPointRange, ParameterDescriptor
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Point
+
+# Parameters that can be changed while the robot is running
+# name: (default value, description, lowest value, highest value)
+# Refuses any value outside the limits (when numeric)
+PARAM_INFO = {
+    'width':     (1.0,  'Length (m) of the rectangle side ahead of the robot', 0.05, 10.0),
+    'height':    (0.5,  'Length (m) of the perpendicular side of the rectangle', 0.05, 10.0),
+    'spacing':   (0.10, 'Maximum distance (m) between consecutive target points', 0.01, 2.0),
+    'turn_left': (True, 'Direction of the turn (True = left, False = right)', None, None),
+    'tolerance': (0.05, 'Distance threshold (m) to advance to the next target point', 0.01, 1.0),
+}
 
 
 def yaw_from_quaternion(q):
@@ -17,11 +27,16 @@ class RectangleTrajectory(Node):
 
     def __init__(self):
         super().__init__('rectangle_trajectory')
-        self.declare_parameter('width', 1.0)       # m, lado à frente do robô
-        self.declare_parameter('height', 0.5)      # m, lado perpendicular
-        self.declare_parameter('spacing', 0.10)    # m, distância máxima entre pontos
-        self.declare_parameter('turn_left', True)  # False = vira para a direita
-        self.declare_parameter('tolerance', 0.05)  # m, para trocar de ponto
+
+        for name, (default, description, low, high) in PARAM_INFO.items():
+            if isinstance(default, bool):
+                descriptor = ParameterDescriptor(description=description)
+            else:
+                descriptor = ParameterDescriptor(
+                    description=description,
+                    floating_point_range=[FloatingPointRange(from_value=low, to_value=high, step=0.0)],
+                )
+            self.declare_parameter(name, default, descriptor)
 
         self.points = []
         self.index = 0
@@ -30,14 +45,18 @@ class RectangleTrajectory(Node):
         self.create_subscription(Odometry, '/odom', self.odom_callback, 10)
         self.create_timer(0.1, self.publish_target)
 
-    def create_rectangle(self, x0, y0, yaw0):
-        """Retângulo com um canto na posição e orientação iniciais do robô."""
-        width = self.get_parameter('width').value
-        height = self.get_parameter('height').value
-        spacing = self.get_parameter('spacing').value
-        side = 1.0 if self.get_parameter('turn_left').value else -1.0
+    def param(self, name):
+        #Returns the current value of a parameter (always up to date)
+        return self.get_parameter(name).value
 
-        # Cantos no referencial do robô (x à frente, y à esquerda)
+    def create_rectangle(self, x0, y0, yaw0):
+        #Retângulo com um canto na posição e orientação iniciais do robô
+        width = self.param('width')
+        height = self.param('height')
+        spacing = self.param('spacing')
+        side = 1.0 if self.param('turn_left') else -1.0
+
+        #Cantos no referencial do robô (x à frente, y à esquerda)
         corners = [(0.0, 0.0),
                    (width, 0.0),
                    (width, side * height),
@@ -67,7 +86,7 @@ class RectangleTrajectory(Node):
         tx, ty = self.points[self.index]
         distance = math.hypot(tx - position.x, ty - position.y)
 
-        if distance < self.get_parameter('tolerance').value:
+        if distance < self.param('tolerance'):
             # Depois do último ponto, volta ao primeiro
             self.index = (self.index + 1) % len(self.points)
             self.publish_target()

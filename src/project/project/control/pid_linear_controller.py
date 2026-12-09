@@ -1,9 +1,8 @@
-"""Recebe o erro linear (/error) e publica a velocidade linear (cmd_linear)."""
-
 from statistics import median
 
 import rclpy
 from rclpy.node import Node
+from rcl_interfaces.msg import FloatingPointRange, ParameterDescriptor
 from std_msgs.msg import Float64
 from project_msgs.msg import Error
 
@@ -13,18 +12,34 @@ BUFFER_SIZE = 10     # amostras do filtro mediano
 MSG_TIMEOUT = 1.0    # s sem mensagem de erro -> velocidade zero
 DEFAULT_DT = 0.1     # mesmo período do distance_object
 
+# Parameters that can be changed while the robot is running
+# name: (default value, description, lowest value, highest value)
+# Refuses any value outside the limits
+PARAM_INFO = {
+    'kp_linear':          (2.5,  'Proportional gain for the linear PID controller', 0.0, 50.0),
+    'ki_linear':          (0.3,  'Integral gain for the linear PID controller', 0.0, 20.0),
+    'kd_linear':          (0.2,  'Derivative gain for the linear PID controller', 0.0, 20.0),
+    'linear_value_min':   (-1.0, 'Lower saturation limit for the linear integral accumulator', -50.0, 0.0),
+    'linear_value_max':   (1.0,  'Upper saturation limit for the linear integral accumulator', 0.0, 50.0),
+    'dead_zone_linear':   (0.02, 'Linear error threshold below which error is treated as zero', 0.0, 1.0),
+    'max_linear_velocity': (0.14, 'Maximum allowed magnitude (m/s) for published linear velocity', 0.0, 2.0),
+}
+
 
 class LinearController(Node):
 
     def __init__(self):
         super().__init__('linear_controller')
-        self.declare_parameter('kp_linear', 2.5)
-        self.declare_parameter('ki_linear', 0.3)
-        self.declare_parameter('kd_linear', 0.2)
-        self.declare_parameter('linear_value_min', -1.0)
-        self.declare_parameter('linear_value_max', 1.0)
-        self.declare_parameter('dead_zone_linear', 0.02)
-        self.declare_parameter('max_linear_velocity', 0.14)
+
+        for name, (default, description, low, high) in PARAM_INFO.items():
+            self.declare_parameter(
+                name,
+                default,
+                ParameterDescriptor(
+                    description=description,
+                    floating_point_range=[FloatingPointRange(from_value=low, to_value=high, step=0.0)],
+                ),
+            )
 
         self.reset_pid()
 
