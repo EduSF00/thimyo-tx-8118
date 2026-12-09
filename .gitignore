@@ -1,3 +1,8 @@
 build/
 install/
 log/
+README-ORGA.md
+docs/
+src/ros-aseba/
+src/ros-thymio/
+.gitignore
