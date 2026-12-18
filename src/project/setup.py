@@ -9,15 +9,21 @@ setup(
     name=package_name,
     version='0.0.0',
     packages=find_packages(exclude=['test']),
+    # Tuple of files to be installed with the package
+    # (destination, source_list)
     data_files=[
-        ('share/ament_index/resource_index/packages',
-            ['resource/' + package_name]),
+        # Registers the package in the ROS 2 package index (ament_index)
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        # Package manifest
         ('share/' + package_name, ['package.xml']),
+        # Launch files
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+        # Config files such as YAML and XML files
         (
             os.path.join('share', package_name, 'config'),
-            glob('config/*.yaml') + glob('config/demo_graphic_position.xml'),
+            glob('config/*.yaml') + glob('config/*.xml'),
         ),
+
     ],
     install_requires=['setuptools'],
     zip_safe=True,

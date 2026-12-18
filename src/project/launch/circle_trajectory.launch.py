@@ -11,17 +11,17 @@ def generate_launch_description():
     device_arg = DeclareLaunchArgument(
         'device',
         default_value='ser:name=Thymio',
-        description='Dispositivo Thymio (ex.: ser:name=Thymio)',
+        description='Dispositive name or serial port (e.g., ser:name=Thymio)',
     )
     simulation_arg = DeclareLaunchArgument(
         'simulation',
         default_value='False',
-        description='Modo simulação (True/False)',
+        description='Mode simulation (True/False)',
     )
     emit_ground_raw_arg = DeclareLaunchArgument(
         'emit_ground_raw',
         default_value='1',
-        description='Emite dados crus do sensor de chão',
+        description='Emits raw data from the floor sensor',
     )
 
     thymio_driver_share = get_package_share_directory('thymio_driver')

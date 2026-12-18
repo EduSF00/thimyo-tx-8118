@@ -17,7 +17,7 @@ DEFAULT_DT = 0.1     # mesmo período do distance_object
 # name: (default value, description, lowest value, highest value)
 # Refuses any value outside the limits
 PARAM_INFO = {
-    'kp_angular':           (2.5,  'Proportional gain for the angular PID controller', 0.0, 50.0),
+    'kp_angular':           (5.0,  'Proportional gain for the angular PID controller', 0.0, 50.0),
     'ki_angular':           (0.05, 'Integral gain for the angular PID controller', 0.0, 20.0),
     'kd_angular':           (0.05, 'Derivative gain for the angular PID controller', 0.0, 20.0),
     'angular_value_min':    (-0.5, 'Lower saturation limit for the angular integral accumulator', -50.0, 0.0),

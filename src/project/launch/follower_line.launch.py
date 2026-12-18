@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, ExecuteProcess
 from launch.launch_description_sources import AnyLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -72,6 +72,17 @@ def generate_launch_description():
         output='screen',
     )
 
+    layout_path = os.path.join(
+        get_package_share_directory('project'),
+        'config',
+        'demo_error_layout.xml',
+    )
+
+    plotjuggler = ExecuteProcess(
+        cmd=['ros2', 'run', 'plotjuggler', 'plotjuggler', '-l', layout_path],
+        output='screen',
+    )
+
 
     return LaunchDescription([
         line_follower_sensor,
@@ -83,4 +94,5 @@ def generate_launch_description():
         simulation_arg,
         emit_ground_raw_arg,
         thymio_driver_launch,
+        plotjuggler,
     ])
